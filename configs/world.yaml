@@ -1,0 +1,11 @@
+- name: scienceworld_agent
+  _target_: science_posttrain.scienceworld_agent_loop.ScienceWorldAgentLoop
+  max_steps: 40
+  max_action_tokens: 64
+  loop_patience: 4
+  no_progress_patience: 20
+  partial_scale: 0.2
+  incomplete_penalty: 0.1
+  repetition_penalty: 0.1
+  success_efficiency_bonus: 0.1
+  simplifications: easy

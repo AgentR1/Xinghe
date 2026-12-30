@@ -1,0 +1,28 @@
+--- a/verl/trainer/ppo/v1/trainer_base.py
++++ b/verl/trainer/ppo/v1/trainer_base.py
+@@ -1621,6 +1621,7 @@
+             data,
+             batch_keys=batch.keys,
+             adv_estimator=self.config.algorithm.adv_estimator,
++            global_step=self.global_steps,
+             gamma=self.config.algorithm.gamma,
+             lam=self.config.algorithm.lam,
+             num_repeat=self.config.actor_rollout_ref.rollout.n,
+--- a/verl/trainer/ppo/v1/utils.py
++++ b/verl/trainer/ppo/v1/utils.py
+@@ -154,6 +154,7 @@
+     num_repeat: int = 1,
+     norm_adv_by_std_in_grpo: bool = True,
+     config: Any = None,
++    global_step: int = 0,
+ ) -> DataProto:
+     """Compute GRPO advantages from each session's final output. For non-GRPO
+     estimators, such as GAE, are delegated to the original compute_advantage() unchanged.
+@@ -173,6 +174,7 @@
+             num_repeat=num_repeat,
+             norm_adv_by_std_in_grpo=norm_adv_by_std_in_grpo,
+             config=config,
++            global_step=global_step,
+         )
+ 
+     # final session of each agent loop: {uid}_{session_id} => (index, row_index)

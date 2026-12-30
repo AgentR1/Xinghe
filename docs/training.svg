@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="292" viewBox="0 0 1080 292" role="img" aria-labelledby="heading">
+<title id="heading">Xinghe-X1-4B training and two-stage TIES merging</title>
+<defs>
+  <marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#617f9c" d="M0 0L7 3.5 0 7Z"/></marker>
+  <linearGradient id="g" x2="1" y2="1"><stop stop-color="#073d74"/><stop offset="1" stop-color="#0a5799"/></linearGradient>
+</defs>
+<rect width="1080" height="292" rx="18" fill="#f5f8fc"/>
+<g fill="none" stroke="#617f9c" stroke-width="2" marker-end="url(#a)">
+  <path d="M187 146H220V56H260"/><path d="M220 146H260"/><path d="M220 146V236H260"/>
+  <path d="M531 56H564V101H598"/><path d="M531 146H564V101H598"/>
+  <path d="M768 101H809V146H850"/><path d="M531 236H809V146H850"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#0b335b">
+  <rect x="24" y="105" width="163" height="82" rx="12" fill="white" stroke="#b4c9dd"/>
+  <text x="105" y="133" font-size="13" letter-spacing="2" fill="#536f89">BASE MODEL</text>
+  <text x="105" y="162" font-size="20" font-weight="bold">Qwen3.5-4B</text>
+  <g fill="white" stroke="#cedded"><rect x="265" y="19" width="266" height="74" rx="10"/><rect x="265" y="109" width="266" height="74" rx="10"/><rect x="265" y="199" width="266" height="74" rx="10"/></g>
+  <g stroke-width="5" stroke-linecap="round"><path stroke="#1173bd" d="M266 34v44"/><path stroke="#07857c" d="M266 124v44"/><path stroke="#ef7717" d="M266 214v44"/></g>
+  <g font-size="20" font-weight="bold"><text x="398" y="50">SciKnowEval</text><text x="398" y="140">ScienceWorld</text><text x="398" y="230">Joint GRPO</text></g>
+  <g font-size="16" fill="#425e79"><text x="398" y="75">GRPO 101 → continuation 100</text><text x="398" y="165">SFT 20 → GRPO 425</text><text x="398" y="255">Both tasks · Step 509</text></g>
+  <rect x="603" y="64" width="165" height="74" rx="11" fill="#e1effc" stroke="#aacdec"/>
+  <text x="685" y="95" font-weight="bold" font-size="20">TIES · 1</text><text x="685" y="119" font-size="16">Two specialists</text>
+  <rect x="855" y="99" width="201" height="94" rx="12" fill="url(#g)"/>
+  <text x="955" y="135" font-size="17" fill="#d5eaff">TIES · 2</text><text x="955" y="166" font-size="23" font-weight="bold" fill="#fff">Xinghe-X1-4B</text>
+</g></svg>

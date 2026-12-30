@@ -1,0 +1,18 @@
+--- a/verl/experimental/agent_loop/agent_loop.py
++++ b/verl/experimental/agent_loop/agent_loop.py
+@@ -920,7 +920,14 @@
+     ) -> torch.Tensor:
+         """Compute position ids for multi-modal inputs."""
+         # text-only OR non-M-RoPE multimodal (e.g. Gemma4) -> standard 1D positions
+-        if self.processor is None or not hasattr(self.processor, "get_rope_index"):
++        has_mrope_media = any(
++            multi_modal_inputs.get(key) is not None for key in ("image_grid_thw", "video_grid_thw")
++        )
++        if (
++            self.processor is None
++            or not hasattr(self.processor, "get_rope_index")
++            or not has_mrope_media
++        ):
+             return compute_position_id_with_mask(attention_mask)  # (1, seq_len)
+ 
+         multi_modal_kwargs = {

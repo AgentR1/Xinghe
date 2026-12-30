@@ -1,0 +1,2 @@
+model,revision,ske_correct,ske_questions,ske_accuracy,world_successes,world_episodes,world_success,world_raw_score
+Xinghe-X1-4B,1e311e048045d0dc7e6fbb12ac332f47bdf5ea33,305,405,0.7530864197530864,1306,1819,0.7179769103903244,58.12754260582738

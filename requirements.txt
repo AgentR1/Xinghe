@@ -1,0 +1,7 @@
+# Client and data preparation. Install the inference server separately.
+transformers==5.10.4
+huggingface-hub>=1.5,<2
+scienceworld==1.2.3
+pandas>=2.2,<3
+pyarrow>=18,<26
+safetensors>=0.6

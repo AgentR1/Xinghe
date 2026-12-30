@@ -1,0 +1,17 @@
+--- a/verl/trainer/ppo/v1/trainer_base.py
++++ b/verl/trainer/ppo/v1/trainer_base.py
+@@ -248,8 +248,13 @@
+         # 2. define critic class
+         if self.use_critic:
+             critic_cfg: CriticConfig = omega_conf_to_dataclass(self.config.critic)
++            critic_cfg.engine.use_dynamic_bsz = critic_cfg.use_dynamic_bsz
+             critic_cfg.engine.infer_max_token_len_per_gpu = critic_cfg.ppo_infer_max_token_len_per_gpu
+-            critic_cfg.engine.max_token_len_per_gpu = critic_cfg.ppo_infer_max_token_len_per_gpu
++            critic_cfg.engine.infer_micro_batch_size_per_gpu = (
++                critic_cfg.ppo_infer_micro_batch_size_per_gpu or critic_cfg.ppo_micro_batch_size_per_gpu
++            )
++            critic_cfg.engine.max_token_len_per_gpu = critic_cfg.ppo_max_token_len_per_gpu
++            critic_cfg.engine.micro_batch_size_per_gpu = critic_cfg.ppo_micro_batch_size_per_gpu
+ 
+             # Wire the critic profiler config via the hydra path (real dataclass tool_config), so the
+             # standalone critic TrainingWorker gets a working DistProfiler instead of a silent no-op.

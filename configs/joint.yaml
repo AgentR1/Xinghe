@@ -1,0 +1,10 @@
+- name: ske_opd
+  _target_: science_posttrain.fusion_rl_agent_loop.SciKnowFusionRLAgentLoop
+  max_answer_tokens: 8192
+- name: world_opd
+  _target_: science_posttrain.fusion_rl_agent_loop.ScienceWorldFusionRLAgentLoop
+  max_steps: 40
+  max_action_tokens: 64
+  loop_patience: 4
+  no_progress_patience: 20
+  simplifications: easy

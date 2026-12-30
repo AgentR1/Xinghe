@@ -1,0 +1,190 @@
+{
+  "world_eval": [
+    {
+      "model": "SFT 20",
+      "split": "test",
+      "episodes": 1819,
+      "world_success": 0.13798790544255085,
+      "world_score": 22.70533260032985,
+      "world_steps": 11.236943375481033,
+      "world_invalid_actions": 2.4821330401319406,
+      "world_assistant_tokens": 71.24793842770754
+    },
+    {
+      "model": "GRPO 425",
+      "split": "dev",
+      "episodes": 1796,
+      "world_success": 0.7934298440979956,
+      "world_score": 67.83073496659243,
+      "world_steps": 6.20935412026726,
+      "world_invalid_actions": 0.14420935412026725,
+      "world_assistant_tokens": 37.24498886414254
+    },
+    {
+      "model": "GRPO 425",
+      "split": "test",
+      "episodes": 1819,
+      "world_success": 0.6992853216052777,
+      "world_score": 55.86256184716878,
+      "world_steps": 7.183617372182518,
+      "world_invalid_actions": 0.3051126992853216,
+      "world_assistant_tokens": 41.874106652006596
+    }
+  ],
+  "qa_eval": {
+    "grpo101": {
+      "accuracy": 0.6893518518518519,
+      "majority_vote_accuracy": 0.725925925925926,
+      "format_failures": 199,
+      "total_generations": 6480,
+      "counts": {
+        "sciknoweval_l3_mcq_holdout": 405
+      },
+      "data_sha256": {
+        "sciknoweval_l3_mcq_holdout": "e548968a599df2c14710800df8a7369a564171c8f208bc45ec71e01e9ffa8adb"
+      },
+      "generation": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "num_rollouts": 16,
+        "max_tokens": 8192,
+        "max_model_len": 16384,
+        "thinking": false
+      },
+      "samples_sha256": "b5d77af86fa95a5e01fd99b7f7b9cbedb3cbe2eaf67733c1fe37593e5009e906",
+      "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "text_tokens_mean": 2899.676851851852
+    },
+    "ppo101": {
+      "accuracy": 0.6765432098765433,
+      "majority_vote_accuracy": 0.7358024691358025,
+      "format_failures": 635,
+      "total_generations": 6480,
+      "counts": {
+        "sciknoweval_l3_mcq_holdout": 405
+      },
+      "data_sha256": {
+        "sciknoweval_l3_mcq_holdout": "e548968a599df2c14710800df8a7369a564171c8f208bc45ec71e01e9ffa8adb"
+      },
+      "generation": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "num_rollouts": 16,
+        "max_tokens": 8192,
+        "max_model_len": 16384,
+        "thinking": false
+      },
+      "samples_sha256": "27f2c6a13711480995b208c0439a0f37f0c4bd4b70f3144c40a491faac62bb2b",
+      "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "text_tokens_mean": 3437.545216049383
+    }
+  },
+  "sources": [
+    {
+      "file": "logs/sciknoweval-paper-grpo-perf-20260921-130920.log",
+      "run": "grpo",
+      "sha256": "1ab58955455c5316f31dc2e0d98bef9b73070ad216e80c52896d74074eae7bd8",
+      "steps_inclusive": [
+        1,
+        101
+      ]
+    },
+    {
+      "file": "logs/sciknoweval-paper-grpo-continue-2epoch-20260925.log",
+      "run": "grpo",
+      "sha256": "dbe232f7a6496440e0773cb161944593a93ee49b9707d6989e24971b8ea22189",
+      "steps_inclusive": [
+        102,
+        303
+      ]
+    },
+    {
+      "file": "logs/sciknoweval-paper-ppo-perf-20260922-150103.log",
+      "run": "ppo",
+      "sha256": "aaab194002e36cd23db3ee688e7177e5cea73e887999c7523f16833fec8ec3a0",
+      "steps_inclusive": [
+        1,
+        101
+      ]
+    },
+    {
+      "file": "logs/sciknoweval-grpo-efficiency-ramp-200-from101-20261005.log",
+      "run": "cge-grpo",
+      "sha256": "0c76b4626c5087142b554746747de6d77fbdd04bc71c1f6f0adc8f3bc617af49",
+      "steps_inclusive": [
+        0,
+        200
+      ]
+    },
+    {
+      "file": "logs/scienceworld-easy-full-grpo-20261013.log",
+      "run": "scienceworld",
+      "sha256": "5d694c2711fd26c3f94700db43fe1a6b97157201aec315c8fb9e30dd55a4f273",
+      "steps_inclusive": [
+        0,
+        100
+      ]
+    },
+    {
+      "file": "logs/scienceworld-easy-full-grpo-20261013-resume100-20261014.log",
+      "run": "scienceworld",
+      "sha256": "3af255ceade2905b5a17f1595e5c0903d3b4a53677ff5f8c952ee037d469d69c",
+      "steps_inclusive": [
+        101,
+        449
+      ]
+    },
+    {
+      "file": "logs/base-mixed-budget-200-20261028.log",
+      "run": "joint",
+      "sha256": "2daec9c649a10e81b48110d29256be8b386ba5f3b45b2548f18e5d17490ab14d",
+      "steps_inclusive": [
+        0,
+        200
+      ]
+    },
+    {
+      "file": "logs/base-mixed-budget-400-20261028.log",
+      "run": "joint",
+      "sha256": "f67f8cb15b16c6a7973af4cf5ccc24d1a85f2c8830cd2b0e21295dc56281e0f1",
+      "steps_inclusive": [
+        201,
+        400
+      ]
+    },
+    {
+      "file": "logs/base-mixed-budget-509-20261028.log",
+      "run": "joint",
+      "sha256": "9992f7bfdb95a63793acfcc64ca2de408144eeb28e5f387dd179dc3befa0dc57",
+      "steps_inclusive": [
+        401,
+        509
+      ]
+    },
+    {
+      "file": "logs/scienceworld-easy-full-grpo-20261013-baseline-full-test.log",
+      "run": "baseline-full-test",
+      "sha256": "8f22101d1fddc64543801678ba2a4c7e2cd9b8a224bbb72cf04af1858c772ff4"
+    },
+    {
+      "file": "logs/scienceworld-easy-full-grpo-20261013-best-full-dev.log",
+      "run": "best-full-dev",
+      "sha256": "428ce8c1df9469881bc6aaca86457a7f7c8385d58a10638d3295a035f304326d"
+    },
+    {
+      "file": "logs/scienceworld-easy-full-grpo-20261013-best-full-test.log",
+      "run": "best-full-test",
+      "sha256": "a68dd392cf8c61272bcdd0a6dcd9ed7b0ea4192ef9333b9a6edebf6a4487795a"
+    },
+    {
+      "file": "eval/runs/grpo-step101-sciknoweval-paper-20260924/summary.json",
+      "run": "grpo101",
+      "sha256": "88e096e8c7ac3284b5613593cb91c3b0cf51331cf81c84c2082eb5e2f9293c92"
+    },
+    {
+      "file": "eval/runs/ppo-step101-sciknoweval-paper-20260924/summary.json",
+      "run": "ppo101",
+      "sha256": "0f370802141eec723ca045c3edca403e36d9799f2e498fec4a8029d9feb2d9bd"
+    }
+  ]
+}

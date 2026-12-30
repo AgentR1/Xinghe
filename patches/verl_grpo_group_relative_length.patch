@@ -1,0 +1,120 @@
+--- a/verl/trainer/ppo/core_algos.py
++++ b/verl/trainer/ppo/core_algos.py
+@@ -329,6 +329,91 @@
+         scores = scores.unsqueeze(-1) * response_mask
+ 
+     return scores, scores
++
++
++@register_adv_est("grpo_group_relative_length")
++def compute_grpo_group_relative_length_advantage(
++    token_level_rewards: torch.Tensor,
++    response_mask: torch.Tensor,
++    index: np.ndarray,
++    epsilon: float = 1e-6,
++    config: Optional[AlgoConfig] = None,
++    global_step: int = 0,
++    **_: Any,
++) -> tuple[torch.Tensor, torch.Tensor]:
++    """GRPO outcome advantage with correctness-gated, group-relative length reward.
++
++    The existing scalar verifier reward remains unchanged. Within each prompt
++    group, only responses whose verifier reward reaches the correctness threshold
++    participate in a shortest-to-longest rank. Standard GRPO normalization is
++    computed from the original verifier scores first. A bounded efficiency bonus
++    is then added to correct responses only, and is never normalized again.
++
++    This is intentionally rank based: no absolute token target or cutoff is used.
++    """
++
++    config = config or {}
++    max_bonus = float(config.get("group_length_max_bonus", 0.2))
++    schedule_enabled = (
++        "group_length_bonus_warmup_steps" in config or "group_length_bonus_ramp_steps" in config
++    )
++    warmup_steps = int(config.get("group_length_bonus_warmup_steps", 0))
++    ramp_steps = int(config.get("group_length_bonus_ramp_steps", 0))
++    if warmup_steps < 0 or ramp_steps < 0:
++        raise ValueError("group length bonus warmup and ramp steps must be non-negative")
++    if not schedule_enabled:
++        schedule_scale = 1.0
++    elif global_step <= warmup_steps:
++        schedule_scale = 0.0
++    elif ramp_steps == 0:
++        schedule_scale = 1.0
++    else:
++        schedule_scale = min(1.0, (global_step - warmup_steps) / ramp_steps)
++    effective_max_bonus = max_bonus * schedule_scale
++    correct_threshold = float(config.get("group_length_correct_threshold", 0.9))
++    scores = token_level_rewards.sum(dim=-1)
++    response_lengths = response_mask.sum(dim=-1)
++
++    id2positions = defaultdict(list)
++    for position, group_id in enumerate(index):
++        id2positions[group_id].append(position)
++
++    with torch.no_grad():
++        normalized_scores = scores.clone()
++        efficiency_bonus = torch.zeros_like(scores)
++        for positions in id2positions.values():
++            group_scores = torch.stack([scores[position] for position in positions])
++            if len(positions) == 1:
++                group_mean = torch.tensor(0.0, device=scores.device, dtype=scores.dtype)
++                group_std = torch.tensor(1.0, device=scores.device, dtype=scores.dtype)
++            else:
++                group_mean = torch.mean(group_scores)
++                group_std = torch.std(group_scores)
++            for position in positions:
++                normalized_scores[position] = (scores[position] - group_mean) / (group_std + epsilon)
++
++            correct_positions = [position for position in positions if scores[position].item() >= correct_threshold]
++            if len(correct_positions) < 2:
++                continue
++            length_values = {position: int(response_lengths[position].item()) for position in correct_positions}
++            if len(set(length_values.values())) == 1:
++                continue
++
++            ordered = sorted(correct_positions, key=lambda position: length_values[position])
++            cursor = 0
++            while cursor < len(ordered):
++                end = cursor + 1
++                while end < len(ordered) and length_values[ordered[end]] == length_values[ordered[cursor]]:
++                    end += 1
++                average_rank = (cursor + end - 1) / 2
++                relative_efficiency = 1.0 - average_rank / (len(ordered) - 1)
++                for rank_position in range(cursor, end):
++                    efficiency_bonus[ordered[rank_position]] = effective_max_bonus * relative_efficiency
++                cursor = end
++
++        advantages = (normalized_scores + efficiency_bonus).unsqueeze(-1) * response_mask
++
++    return advantages, advantages
+ 
+ 
+ @register_adv_est(AdvantageEstimator.GRPO_VECTORIZED)
+--- a/verl/trainer/ppo/ray_trainer.py
++++ b/verl/trainer/ppo/ray_trainer.py
+@@ -192,6 +192,7 @@
+     num_repeat: int = 1,
+     norm_adv_by_std_in_grpo: bool = True,
+     config: Optional[AlgoConfig] = None,
++    global_step: int = 0,
+ ) -> DataProto:
+     """Compute advantage estimates for policy optimization.
+ 
+@@ -252,6 +253,7 @@
+             "token_level_rewards": data.batch["token_level_rewards"],
+             "response_mask": data.batch["response_mask"],
+             "config": config,
++            "global_step": global_step,
+         }
+         if "uid" in data.non_tensor_batch:  # optional
+             adv_kwargs["index"] = data.non_tensor_batch["uid"]
+@@ -1647,6 +1649,7 @@
+                             num_repeat=self.config.actor_rollout_ref.rollout.n,
+                             norm_adv_by_std_in_grpo=norm_adv_by_std_in_grpo,
+                             config=self.config.algorithm,
++                            global_step=self.global_steps,
+                         )
+                     # update critic
+                     if self.use_critic:
