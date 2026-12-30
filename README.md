@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://xinghe-science.github.io/"><img src="docs/brand-logo.jpg" width="236" alt="科言星河"></a>
+  <a href="https://xinghe-science.github.io/"><img src="docs/brand-logo.jpg" width="360" alt="科言星河"></a>
 </p>
 <p align="center">
   <a href="https://xinghe-science.github.io/"><img alt="Project website" src="https://img.shields.io/badge/Project-Website-06477F?style=flat-square"></a>
