@@ -1,5 +1,6 @@
 """Exercise the user-facing commands without an accelerator or a network."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -76,6 +77,18 @@ class Training(unittest.TestCase):
         evaluation = json.loads((ROOT / "data/evaluation.json").read_text())
         self.assertEqual(reference["final"], evaluation["model_weight_sha256"])
         self.assertEqual(len(reference["final"]), 5)
+
+    def test_rebuild_plan(self):
+        plan = self.cli("rebuild", "--dry-run")
+        pins = json.loads((ROOT / "models.lock.json").read_text())
+        for repo in ("Qwen/Qwen3.5-4B", *train.REPOS, train.JOINT_REPO):
+            self.assertRegex(pins[repo], r"^[0-9a-f]{40}$")
+            self.assertIn(f"scripts/download.py {repo}\n", plan)
+        self.assertNotIn("USTC-AGI/Xinghe-X1-4B", plan)
+        self.assertNotIn("verl.", plan)
+        self.assertEqual(plan.count("scripts/merge_ties.py"), 2)
+        self.assertIn("--right models/" + train.JOINT_REPO.split("/")[-1], plan)
+        self.assertTrue(plan.strip().endswith("--verify-rebuild models/xinghe-rebuilt"))
 
     def test_sft_pools(self):
         archive = ROOT / "data/splits"
@@ -169,6 +182,26 @@ class Training(unittest.TestCase):
                     success=False,
                 ),
             )
+            # Exercise the public route using an offline miniature Hub snapshot.
+            name = "model-ties-00001.safetensors"
+            expected = hashlib.sha256(
+                (root / train.FINAL / name).read_bytes()
+            ).hexdigest()
+            shutil.rmtree(root / train.FIRST)
+            shutil.rmtree(root / train.FINAL)
+            policy.rename(root / "models" / train.JOINT_REPO.split("/")[-1])
+            (root / "data").mkdir()
+            (root / "data/evaluation.json").write_text(
+                json.dumps({"model_weight_sha256": {name: expected}})
+            )
+            shutil.copy(ROOT / "models.lock.json", root)
+            shutil.copy(ROOT / "scripts/download.py", root / "scripts")
+            (root / "scripts/huggingface_hub.py").write_text(
+                "def snapshot_download(repo_id, revision, local_dir, allow_patterns):\n"
+                "    assert local_dir.name == repo_id.split('/')[-1]\n"
+                "    assert len(revision) == 40 and local_dir.exists()\n"
+            )
+            self.assertIn("Verified " + name, self.cli("rebuild", root=root))
             (left / "chat_template.jinja").write_text("wrong")
             with self.assertRaisesRegex(ValueError, "Chat templates"):
                 joint.validate(base, left)

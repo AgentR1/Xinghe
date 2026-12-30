@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 BASE = Path("models/Qwen3.5-4B")
+JOINT_REPO = "fishsure/Qwen3.5-4B-science-mixed-grpo"
 REPOS = (
     "fishsure/Qwen3.5-4B-sciknoweval-expert",
     "fishsure/Qwen3.5-4B-scienceworld-expert",
@@ -243,7 +244,9 @@ def run(args):
         *(["joint"] if args.use_experts else STAGES),
         "merge",
     ]
-    if args.command == "merge":
+    if args.command == "rebuild":
+        stages = ["download", "merge"]
+    elif args.command == "merge":
         stages = ["merge"]
     else:
         if args.start_at not in stages or args.stop_after not in stages:
@@ -277,7 +280,12 @@ def run(args):
             python("scripts/prepare_joint_base.py")
             aligned = True
         if stage == "download":
-            for repo in ("Qwen/Qwen3.5-4B", *(REPOS if args.use_experts else ())):
+            repos = ["Qwen/Qwen3.5-4B"]
+            if args.use_experts:
+                repos.extend(REPOS)
+            if args.command == "rebuild":
+                repos.append(JOINT_REPO)
+            for repo in repos:
                 python("scripts/download.py", repo)
                 if not args.dry_run:
                     check_model(Path("models") / repo.split("/")[-1])
@@ -285,6 +293,8 @@ def run(args):
             prepare()
         elif stage == "merge":
             merge()
+            if args.command == "rebuild":
+                python("scripts/download.py", "--verify-rebuild", FINAL)
         else:
             train(stage)
 
@@ -294,6 +304,14 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser(
         "check", help="Check the eight-NPU environment without training"
+    )
+    rebuild = commands.add_parser(
+        "rebuild",
+        help="Download the four pinned inputs, merge on CPU and verify the release",
+    )
+    rebuild.add_argument("--dry-run", action="store_true", help="Print the plan only")
+    rebuild.set_defaults(
+        use_experts=True, joint=Path("models") / JOINT_REPO.split("/")[-1]
     )
     for name, text in [
         ("prepare", "Build datasets only"),
@@ -326,7 +344,7 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run without -O to enable the data and checkpoint checks.")
-    if getattr(args, "joint", None):
+    if args.command == "merge" and args.joint:
         args.joint = args.joint.resolve()
     if getattr(args, "tokenizer", None):
         args.tokenizer = args.tokenizer.resolve()

@@ -4,7 +4,19 @@
 
 ![训练与融合流程](training.svg)
 
-**首次复现建议复用两位公开专家**，只训练 509 步混合任务模型。两位专家经过第一次融合得到中间模型，第二次融合还需要独立混训的 Step 509。仓库目前没有单独提供这份混训权重的下载地址。若只需使用星河，请直接[下载发布版](../README_zh.md#快速开始)。
+[混合 GRPO Step 509](https://huggingface.co/fishsure/Qwen3.5-4B-science-mixed-grpo) 和两位专家均已公开。复现发布权重可以直接在 CPU 上完成。若只需使用星河，请[下载发布版](../README_zh.md#快速开始)。
+
+## 只用 CPU 复现发布权重
+
+在仓库根目录执行以下命令。建议使用 Linux、Python 3.12 和独立环境，预留至少 60 GB 磁盘空间。无需训练数据、昇腾卡或 veRL。
+
+```bash
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install 'huggingface-hub>=1.5,<2' 'safetensors>=0.6'
+python train.py rebuild
+```
+
+程序按[固定版本](../models.lock.json)下载 Qwen3.5-4B、SciKnowEval 专家、ScienceWorld 专家和混合 GRPO Step 509，执行两次 TIES。最后核验 `models/xinghe-rebuilt/` 中五个权重分片的 SHA-256。可先运行 `python train.py rebuild --dry-run` 预览。请使用新的工作目录，避免输出冲突。
 
 ## 先看流程
 

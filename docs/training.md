@@ -4,7 +4,19 @@
 
 ![Training routes](training.svg)
 
-The shortest training route reuses two published specialists and trains only the joint policy. The release also needs **joint step 509**. There is no standalone download for that checkpoint in [models.lock.json](../models.lock.json). For inference only, use [the release](../README.md#quick-start).
+Both specialists and [joint GRPO step 509](https://huggingface.co/fishsure/Qwen3.5-4B-science-mixed-grpo) are public. You can reproduce the release on CPU or [download the final model](../README.md#quick-start) for inference.
+
+## Rebuild on CPU
+
+From the repository root, use a fresh Linux environment with Python 3.12 and at least 60 GB of free disk. This route needs no training data, accelerators or veRL.
+
+```bash
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install 'huggingface-hub>=1.5,<2' 'safetensors>=0.6'
+python train.py rebuild
+```
+
+The command downloads [pinned revisions](../models.lock.json) of Qwen3.5-4B, the SciKnowEval and ScienceWorld specialists and joint GRPO step 509. It runs both TIES merges and checks the SHA-256 of all five weight shards in `models/xinghe-rebuilt/` against the release. Preview with `python train.py rebuild --dry-run`. Use a fresh working directory to avoid output conflicts.
 
 ## Environment
 

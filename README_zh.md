@@ -50,7 +50,7 @@
 | :--- | :--- | :--- |
 | [科学推理专家](https://huggingface.co/fishsure/Qwen3.5-4B-sciknoweval-expert) | 3,234 道科学选择题，通过标准答案验证 | GRPO 101 → 续训 100 |
 | [科学交互专家](https://huggingface.co/fishsure/Qwen3.5-4B-scienceworld-expert) | 先学习 187 条示范轨迹，再在 3,592 个任务变体上与环境交互 | SFT 20 → GRPO 425 |
-| [混合任务模型](scripts/prepare_joint.py) | 从同一基座独立起步，混合采样两类任务，共 16,288 次输入 | GRPO 509 |
+| [混合任务模型](https://huggingface.co/fishsure/Qwen3.5-4B-science-mixed-grpo) | 从同一基座独立起步，混合采样两类任务，共 16,288 次输入 | GRPO 509 |
 
 第一次 TIES 融合两位专家，第二次 TIES 将所得模型与混合任务模型融合。两次融合都以原始 Qwen 权重为参考，部署时只需加载最终模型。[训练配置](docs/training_zh.md) · [融合代码](scripts/merge_ties.py) · [训练硬件](data/training-resources.json)
 
@@ -64,15 +64,15 @@
 python train.py run --dry-run
 ```
 
-按[环境说明](docs/training_zh.md#训练环境)准备好八卡昇腾环境后，选择一条路线。
+**仅复现融合可用 CPU**。安装 [CPU 依赖](docs/training_zh.md#只用-cpu-复现发布权重)后，第一条命令会下载基座、两位专家和混训模型，执行两次 TIES 并校验全部权重分片。后两条命令需要[八卡昇腾环境](docs/training_zh.md#训练环境)。
 
 | 目标 | 命令 |
 | :--- | :--- |
-| 复用两位公开专家，只训练混合任务模型并融合 | `python train.py run --use-experts` |
+| 从四份公开权重复现星河 | `python train.py rebuild` |
+| 复用两位专家，重训混合任务模型并融合 | `python train.py run --use-experts` |
 | 从 Qwen3.5-4B 训练三个模型并融合 | `python train.py run` |
-| 已有混训模型及本地专家，只用 CPU 融合 | `python train.py merge --use-experts --joint /path/to/joint-hf` |
 
-两位专家只能完成第一次融合，第二次还需混合任务模型 Step 509。两条训练路线均输出到 `models/xinghe-rebuilt/`。直接使用发布版请看[快速开始](#快速开始)。
+最终模型保存在 `models/xinghe-rebuilt/`。直接使用发布版请看[快速开始](#快速开始)。
 
 ## 关键实验
 

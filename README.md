@@ -50,7 +50,7 @@
 | :--- | :--- | :--- |
 | [Reasoning RL](https://huggingface.co/fishsure/Qwen3.5-4B-sciknoweval-expert) | 3,234 four-choice science questions with verifiable answers | GRPO 101 → continuation 100 |
 | [Agentic RL](https://huggingface.co/fishsure/Qwen3.5-4B-scienceworld-expert) | 187 demonstrations followed by online interaction over 3,592 training variations | SFT 20 → GRPO 425 |
-| [Joint RL](scripts/prepare_joint.py) | 16,288 visits to questions and interactive tasks, starting from the same base | GRPO 509 |
+| [Joint RL](https://huggingface.co/fishsure/Qwen3.5-4B-science-mixed-grpo) | 16,288 visits to questions and interactive tasks, starting from the same base | GRPO 509 |
 
 The first TIES merge combines the two specialists. The second merges that checkpoint with the joint policy. Both stages measure parameter changes relative to the original Qwen model. [Training recipes](docs/training.md) · [Merge code](scripts/merge_ties.py) · [Hardware](data/training-resources.json)
 
@@ -64,15 +64,15 @@ Preview the pipeline on any machine with Python. This command downloads nothing.
 python train.py run --dry-run
 ```
 
-After [setting up the eight-NPU environment](docs/training.md#environment), choose one route.
+**Reproduce the release on CPU** with the [CPU dependencies](docs/training.md#rebuild-on-cpu). The first command downloads the base, both specialists and the joint policy, runs both TIES merges and verifies all five weight shards. Only the two training commands require the [eight-NPU environment](docs/training.md#environment).
 
 | Goal | Command |
 | :--- | :--- |
-| Reuse both published experts, train the joint policy and merge | `python train.py run --use-experts` |
+| Rebuild Xinghe from public checkpoints | `python train.py rebuild` |
+| Reuse both specialists, retrain the joint policy and merge | `python train.py run --use-experts` |
 | Train all three policies from Qwen3.5-4B and merge | `python train.py run` |
-| Merge local models on CPU with an existing joint export | `python train.py merge --use-experts --joint /path/to/joint-hf` |
 
-The two specialists alone yield the first merge. The second needs the joint policy at step 509. Both training routes export the final model to `models/xinghe-rebuilt/`. For the exact published weights, follow [Quick start](#quick-start).
+All routes write to `models/xinghe-rebuilt/`. To use the published model directly, see [Quick start](#quick-start).
 
 ## Key experiments
 
