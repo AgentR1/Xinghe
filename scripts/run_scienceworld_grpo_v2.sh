@@ -52,7 +52,11 @@ case "${1:-world}" in
     ;;
   joint)
     EXPERIMENT_NAME=joint-grpo
-    MODEL_PATH=${MODEL_PATH:-$ROOT_DIR/models/Qwen3.5-4B}
+    MODEL_PATH=${MODEL_PATH:-$ROOT_DIR/models/Qwen3.5-4B-joint-base}
+    if [[ ! -f "$MODEL_PATH/config.json" ]]; then
+      echo "Run python scripts/prepare_joint_base.py before joint training." >&2
+      exit 2
+    fi
     TRAIN_FILE="$ROOT_DIR/data/processed/mixed_expert_budget_v1/train.parquet"
     VAL_FILE="$ROOT_DIR/data/processed/mixed_expert_budget_v1/monitor.parquet"
     TRAIN_BATCH_SIZE=32

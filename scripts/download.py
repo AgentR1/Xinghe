@@ -28,13 +28,46 @@ def main():
         "repo", nargs="?", choices=list(MODELS), default="USTC-AGI/Xinghe-X1-4B"
     )
     p.add_argument("--verify-only", action="store_true")
+    p.add_argument(
+        "--tokenizer-only",
+        action="store_true",
+        help="Download only the Qwen tokenizer and configuration for CPU replay",
+    )
+    p.add_argument(
+        "--verify-rebuild",
+        type=Path,
+        metavar="DIR",
+        help="Compare a local rebuild with the published Xinghe weight files, offline",
+    )
     args = p.parse_args()
+    if args.verify_rebuild:
+        if (
+            args.tokenizer_only
+            or args.verify_only
+            or args.repo != "USTC-AGI/Xinghe-X1-4B"
+        ):
+            p.error("Use --verify-rebuild DIR on its own")
+        verify(args.verify_rebuild)
+        return
+    if args.tokenizer_only and (args.verify_only or args.repo != "Qwen/Qwen3.5-4B"):
+        p.error("--tokenizer-only is only for downloading Qwen/Qwen3.5-4B")
     folder = ROOT / "models" / args.repo.split("/")[-1]
     if not args.verify_only:
         from huggingface_hub import snapshot_download
 
         snapshot_download(
-            repo_id=args.repo, revision=MODELS[args.repo], local_dir=folder
+            repo_id=args.repo,
+            revision=MODELS[args.repo],
+            local_dir=folder,
+            allow_patterns=[
+                "config.json",
+                "tokenizer*.json",
+                "chat_template.jinja",
+                "merges.txt",
+                "vocab.json",
+            ]
+            if args.tokenizer_only
+            else None,
         )
     if args.repo == "USTC-AGI/Xinghe-X1-4B":
         verify(folder)

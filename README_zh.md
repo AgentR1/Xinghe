@@ -10,7 +10,7 @@
   <a href="README.md">English</a> &nbsp; · &nbsp; <strong>简体中文</strong> &emsp; | &emsp;
   <a href="#模型对比">模型对比</a> &nbsp; · &nbsp;
   <a href="#快速开始">快速开始</a> &nbsp; · &nbsp;
-  <a href="docs/training.md">训练与融合</a> &nbsp; · &nbsp;
+  <a href="docs/training_zh.md">训练与融合</a> &nbsp; · &nbsp;
   <a href="docs/evaluation.md">评测</a> &nbsp; · &nbsp;
   <a href="#关键实验">关键实验</a>
 </p>
@@ -52,7 +52,27 @@
 | [科学交互专家](https://huggingface.co/fishsure/Qwen3.5-4B-scienceworld-expert) | 先学习 187 条示范轨迹，再在 3,592 个任务变体上与环境交互 | SFT 20 → GRPO 425 |
 | [混合任务模型](scripts/prepare_joint.py) | 从同一基座独立起步，混合采样两类任务，共 16,288 次输入 | GRPO 509 |
 
-第一次 TIES 融合两位专家，第二次 TIES 将所得模型与混合任务模型融合。两次融合都以原始 Qwen 权重为参考，部署时只需加载最终模型。[训练配置](docs/training.md) · [融合代码](scripts/merge_ties.py) · [训练硬件](data/training-resources.json)
+第一次 TIES 融合两位专家，第二次 TIES 将所得模型与混合任务模型融合。两次融合都以原始 Qwen 权重为参考，部署时只需加载最终模型。[训练配置](docs/training_zh.md) · [融合代码](scripts/merge_ties.py) · [训练硬件](data/training-resources.json)
+
+## 复现训练
+
+[中文训练指南](docs/training_zh.md) · [English](docs/training.md) · [训练入口](train.py)
+
+先预览训练流程。此命令只打印执行计划，无需下载模型或占用加速卡。
+
+```bash
+python train.py run --dry-run
+```
+
+按[环境说明](docs/training_zh.md#训练环境)准备好八卡昇腾环境后，选择一条路线。
+
+| 目标 | 命令 |
+| :--- | :--- |
+| 复用两位公开专家，只训练混合任务模型并融合 | `python train.py run --use-experts` |
+| 从 Qwen3.5-4B 训练三个模型并融合 | `python train.py run` |
+| 已有混训模型及本地专家，只用 CPU 融合 | `python train.py merge --use-experts --joint /path/to/joint-hf` |
+
+两位专家只能完成第一次融合，第二次还需混合任务模型 Step 509。两条训练路线均输出到 `models/xinghe-rebuilt/`。直接使用发布版请看[快速开始](#快速开始)。
 
 ## 关键实验
 
@@ -179,7 +199,7 @@ python evaluate.py scienceworld --limit 2 --out runs/world-smoke.jsonl
 
 | 模型 | 代码 | 实验 |
 | :--- | :--- | :--- |
-| [Hugging Face](https://huggingface.co/USTC-AGI/Xinghe-X1-4B) | [训练与融合](docs/training.md) | [训练曲线](experiments/rl/) |
+| [Hugging Face](https://huggingface.co/USTC-AGI/Xinghe-X1-4B) | [训练与融合](docs/training_zh.md) | [训练曲线](experiments/rl/) |
 | [ModelScope](https://modelscope.cn/models/USTC-AGI/Xinghe-X1-4B) | [完整评测](docs/evaluation.md) | [检查点对照](data/training-experiments.json) |
 | [模型版本](models.lock.json) | [单元测试](tests/) | [技术说明](https://xinghe-science.github.io/technical-notes.html) |
 

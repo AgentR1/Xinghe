@@ -21,14 +21,39 @@ from pathlib import Path
 import pandas as pd
 from transformers import AutoTokenizer
 
-from science_posttrain.scienceworld_harness import (
-    SYSTEM_PROMPT,
-    initial_state_prompt,
-    next_state_prompt,
-    refresh_state,
+# SFT predates the richer observation and action menu used by online GRPO.
+# Keep these prompts independent of the evolving interaction harness.
+SYSTEM_PROMPT = (
+    "You are an agent in ScienceWorld. Complete the task efficiently. "
+    "Output exactly one concrete simulator action per turn and no explanation. "
+    "Never output a template containing OBJ. Use the observation and inventory, "
+    "and do not repeat an action when it produced the same result."
 )
 
+
+def initial_state_prompt(env, observation, info):
+    templates = ", ".join(env.get_possible_actions())
+    return (
+        f"Task: {info['taskDesc']}\nObservation: {observation}\nInventory: {info['inv']}\n"
+        f"Available action templates: {templates}\nChoose the best next action."
+    )
+
+
+def next_state_prompt(
+    observation, info, *, previous_action, score_delta, recent_actions
+):
+    return (
+        f"Task: {info['taskDesc']}\nPrevious action: {previous_action}\n"
+        f"Result: {observation}\nInventory: {info['inv']}\n"
+        f"Current score: {info['score']} (change: {score_delta:+g})\n"
+        f"Recent actions: {' -> '.join(recent_actions[-4:])}\n"
+        "Choose one concrete next action. If the previous action made no progress, "
+        "change the action or target."
+    )
+
+
 ROOT = Path(__file__).resolve().parents[1]
+GOLD_SHA256 = "44f300373d14a1134773f5a6a3bd2b393cdffeb97480ab6107c9069e61ab3cbf"
 DEFAULT_GOLD = (
     ROOT / "data/raw/scienceworld_goldpaths/extracted/"
     "goldsequences-0-1-2-3-4-6-7-8-9-10-11-12-13-14-15-16-17-18-19-20-21-22-23-24-25-26-27-28-29.json"
@@ -57,7 +82,6 @@ def replay(
     variation = int(sequence["variationIdx"])
     env.load(task, variation, "", generateGoldPath=False)
     observation, info = env.reset()
-    info = refresh_state(env, observation, info)
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": initial_state_prompt(env, observation, info)},
@@ -80,7 +104,6 @@ def replay(
             }
         if done:
             return None
-        info = refresh_state(env, observation, info)
         messages.append(
             {
                 "role": "user",
@@ -104,6 +127,7 @@ def build_split(
     per_task: int,
     max_steps: int,
     rng: random.Random,
+    selected_ids=None,
 ) -> tuple[list[dict], dict]:
     records: list[dict] = []
     attempts = Counter()
@@ -116,11 +140,21 @@ def build_split(
         ]
         rng.shuffle(candidates)
         max_attempts = max(per_task * 8, per_task)
+        if selected_ids is not None:
+            by_id = {
+                f"scienceworld-gold-{fold}-{task}-{r['variationIdx']}": r
+                for r in candidates
+            }
+            candidates = [by_id[k] for k in selected_ids if k in by_id]
+            max_attempts = per_task = len(candidates)
         for sequence in candidates[:max_attempts]:
             if successes[task] >= per_task:
                 break
-            attempts[task] += 1
-            result = replay(env, task, sequence, max_steps)
+            for _ in range(3 if selected_ids is not None else 1):
+                attempts[task] += 1
+                result = replay(env, task, sequence, max_steps)
+                if result is not None:
+                    break
             if result is None:
                 continue
             messages, metadata = result
@@ -180,7 +214,17 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int, default=80)
     parser.add_argument("--max-length", type=int, default=16384)
     parser.add_argument("--seed", type=int, default=20261008)
+    parser.add_argument(
+        "--release",
+        action="store_true",
+        help="Replay the exact training and development IDs in the archive",
+    )
     args = parser.parse_args()
+    selected = (
+        json.loads((ROOT / "data/splits/scienceworld_sft.json").read_text())
+        if args.release
+        else {}
+    )
 
     from scienceworld import ScienceWorldEnv
 
@@ -195,13 +239,12 @@ def main() -> None:
             ZipFile(BytesIO(response.read())) as z,
         ):
             blob = z.read(DEFAULT_GOLD.name)
-        if (
-            hashlib.sha256(blob).hexdigest()
-            != "44f300373d14a1134773f5a6a3bd2b393cdffeb97480ab6107c9069e61ab3cbf"
-        ):
+        if hashlib.sha256(blob).hexdigest() != GOLD_SHA256:
             raise ValueError("Unexpected ScienceWorld gold file")
         DEFAULT_GOLD.parent.mkdir(parents=True, exist_ok=True)
         DEFAULT_GOLD.write_bytes(blob)
+    if args.release and file_sha256(args.gold_json) != GOLD_SHA256:
+        raise ValueError("Unexpected cached ScienceWorld gold file")
     raw = json.loads(args.gold_json.read_text())
     grouped: dict[str, list[dict]] = defaultdict(list)
     for task_data in raw.values():
@@ -217,6 +260,7 @@ def main() -> None:
             per_task=args.train_per_task,
             max_steps=args.max_steps,
             rng=random.Random(args.seed),
+            selected_ids=selected.get("train", {}).get("ids"),
         )
         validation, validation_stats = build_split(
             env,
@@ -225,6 +269,7 @@ def main() -> None:
             per_task=args.validation_per_task,
             max_steps=args.max_steps,
             rng=random.Random(args.seed + 1),
+            selected_ids=selected.get("validation", {}).get("ids"),
         )
     finally:
         env.close()
@@ -236,6 +281,41 @@ def main() -> None:
         validation, tokenizer, args.max_length
     )
 
+    if args.release:
+        for split, rows, stats in [
+            ("train", train, train_stats),
+            ("validation", validation, validation_stats),
+        ]:
+            ref = selected[split]
+            ids = [r["sample_id"] for r in rows]
+            stats["missing_release_ids"] = [k for k in ref["ids"] if k not in ids]
+            stats["matches_release_ids"] = ids == ref["ids"]
+
+            def checksum(value):
+                return hashlib.sha256(
+                    json.dumps(
+                        value, separators=(",", ":"), ensure_ascii=False
+                    ).encode()
+                ).hexdigest()
+
+            messages = [
+                [[m["role"], m["content"]] for m in r["messages"]] for r in rows
+            ]
+            actions = [
+                [text for role, text in seq if role == "assistant"] for seq in messages
+            ]
+            stats["matches_release_actions"] = (
+                checksum(actions) == ref["actions_sha256"]
+            )
+            stats["matches_release_messages"] = (
+                checksum(messages) == ref["messages_sha256"]
+            )
+            if not stats["matches_release_messages"]:
+                print(
+                    f"WARNING: {split} replay differs from the archive. See manifest.json."
+                )
+            if not rows:
+                raise ValueError(f"No successful trajectories for {split}")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(train).to_parquet(args.output_dir / "train.parquet", index=False)
     pd.DataFrame(validation).to_parquet(
@@ -250,7 +330,8 @@ def main() -> None:
             "validation_per_task": args.validation_per_task,
             "max_steps": args.max_steps,
             "max_length": args.max_length,
-            "seed": args.seed,
+            "seed": args.seed if not args.release else None,
+            "release_ids": args.release,
         },
         "train": train_stats
         | {
@@ -269,6 +350,12 @@ def main() -> None:
         json.dumps(manifest, indent=2) + "\n"
     )
     print(json.dumps(manifest, indent=2))
+    if args.release and not all(
+        m["matches_release_ids"] for m in (train_stats, validation_stats)
+    ):
+        raise SystemExit(
+            "Missing release trajectories. Check manifest.json and repeat the SFT replay before training."
+        )
 
 
 if __name__ == "__main__":

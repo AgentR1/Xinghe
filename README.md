@@ -54,6 +54,26 @@
 
 The first TIES merge combines the two specialists. The second merges that checkpoint with the joint policy. Both stages measure parameter changes relative to the original Qwen model. [Training recipes](docs/training.md) · [Merge code](scripts/merge_ties.py) · [Hardware](data/training-resources.json)
 
+## Train Xinghe
+
+[Training guide](docs/training.md) · [简体中文](docs/training_zh.md) · [Training entry point](train.py)
+
+Preview the pipeline on any machine with Python. This command downloads nothing.
+
+```bash
+python train.py run --dry-run
+```
+
+After [setting up the eight-NPU environment](docs/training.md#environment), choose one route.
+
+| Goal | Command |
+| :--- | :--- |
+| Reuse both published experts, train the joint policy and merge | `python train.py run --use-experts` |
+| Train all three policies from Qwen3.5-4B and merge | `python train.py run` |
+| Merge local models on CPU with an existing joint export | `python train.py merge --use-experts --joint /path/to/joint-hf` |
+
+The two specialists alone yield the first merge. The second needs the joint policy at step 509. Both training routes export the final model to `models/xinghe-rebuilt/`. For the exact published weights, follow [Quick start](#quick-start).
+
 ## Key experiments
 
 ### 01 · Reasoning accuracy and output length

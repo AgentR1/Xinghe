@@ -1,0 +1,29 @@
+{
+  "base": {
+    "model.safetensors-00001-of-00002.safetensors": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61",
+    "model.safetensors-00002-of-00002.safetensors": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188"
+  },
+  "sciknoweval": {
+    "model.safetensors": "4eb0013a0378fc2145741c01ef34255441e937807ac438ce3e0d35887ef48e66"
+  },
+  "scienceworld": {
+    "model.safetensors": "959623d230ca54961acf688f203e17fc374f20e1c5a4313627c2ad53275b2cd3"
+  },
+  "joint": {
+    "model.safetensors": "b927d8d7be627e44331d9a2b7918d6b2fefef146a35b5d02c003c52a67301600"
+  },
+  "first": {
+    "model-ties-00001.safetensors": "cbd4adef97b5809ca33005eb71a469cea353220b2ae254624c3dd192921385ff",
+    "model-ties-00002.safetensors": "17554000cf6508245a4ddd50f65f3eb5eea2f223de6b00b664ef338eab9d2eee",
+    "model-ties-00003.safetensors": "de793a5b77496052a25ae3727b0bdc29f61c61da909f45172c5ba07b9ee8237f",
+    "model-ties-00004.safetensors": "ee45201c9361134aa6f46d0edb7ea0f3a586535c60e55b7f38f78e8350b2098f",
+    "model-ties-00005.safetensors": "7741f0f0624591dbe389123acae743c7b57d23be20a3d1738e2ca711e5a3734e"
+  },
+  "final": {
+    "model-ties-00001.safetensors": "d99e48419ccd1d41c55fc2b97e0e77be39f6487b98b6da8cdc5953a556da3623",
+    "model-ties-00002.safetensors": "2b5bb5c7467bffbba05c41348fd57933113ddeb8aa4cf76876735fd24f976365",
+    "model-ties-00003.safetensors": "1aa3b8b4917851846d53da07c6acce903a65306000e70bd96e00ab241ca3aa1b",
+    "model-ties-00004.safetensors": "6cd5fca8e058908c996c739e58616fc8de9195be3fd41ec2d1e65308d704f8c6",
+    "model-ties-00005.safetensors": "7741f0f0624591dbe389123acae743c7b57d23be20a3d1738e2ca711e5a3734e"
+  }
+}

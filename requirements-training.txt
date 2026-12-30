@@ -1,0 +1,24 @@
+# Install on top of a working torch-npu + vLLM-Ascend environment.
+# veRL itself is installed separately by scripts/setup_verl.sh.
+-r requirements.txt
+accelerate
+bytecode
+codetiming
+datasets
+dill
+einops
+hydra-core>=1.3
+mathruler
+numpy>=2
+packaging
+peft>=0.15.2
+pyarrow>=19,<=24.0.0
+pybind11
+pylatexenc
+qwen-vl-utils
+ray[default]>=2.41
+tensorboard
+tensordict>=0.8,<=0.10.0,!=0.9.0
+torchdata
+TransferQueue==0.1.8
+wandb
