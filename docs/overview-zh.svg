@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="442" viewBox="0 0 1120 442" role="img" aria-labelledby="title desc">
+  <title id="title">Xinghe-X1-4B · An on-device scientific foundation model</title>
+  <desc id="desc">The star marks Xinghe at 75.31 percent on SciKnowEval and 71.80 percent success on ScienceWorld. Nine reported models are shown.</desc>
+  <style>
+    text {font-family:Arial,Helvetica,"PingFang SC","Microsoft YaHei",sans-serif}
+    .plot-grid path{fill:none;stroke:#d5e0ec;stroke-width:1}
+    .plot-labels{fill:#637487;font-size:11px}
+    .plot-axis{fill:#385670;font-size:12px}
+    .peer-dot-label{font-size:11.5px;fill:#415d76;font-weight:500}
+    .api-dot-label{fill:#395d85}
+    .our-dot-label{font-size:14px;fill:#07569b;font-weight:700}
+  </style>
+  <defs><linearGradient id="paper"><stop stop-color="#fff"/><stop offset="1" stop-color="#f4f8fd"/></linearGradient></defs>
+  <rect x="1" y="1" width="1118" height="440" rx="17" fill="url(#paper)" stroke="#d7e1ec" stroke-width="2"/>
+  <g fill="#103657">
+    <path d="m56 45 3.2 8.8L68 57l-8.8 3.2L56 69l-3.2-8.8L44 57l8.8-3.2Z" fill="#ff7600"/>
+    <text x="80" y="63" font-size="16" letter-spacing="2.4" font-weight="bold" fill="#0764ad">USTC-AGI  /  SCIENCE MODEL SERIES</text>
+    <text x="44" y="148" font-size="76" font-weight="bold" letter-spacing="-4">Xinghe-X1</text>
+    <rect x="417" y="97" width="65" height="51" rx="8" fill="#f1f6fc" stroke="#9ebbd9"/>
+    <text x="449" y="132" font-size="27" font-weight="bold" text-anchor="middle" fill="#0866b5">4B</text>
+    <text x="47" y="207" font-size="33" font-weight="bold" letter-spacing="-.9">面向端侧的科学</text>
+    <text x="47" y="248" font-size="33" font-weight="bold" letter-spacing="-.9" fill="#c65800">基础模型</text>
+    <path d="M49 280v25" stroke="#ff7600" stroke-width="4"/>
+    <text x="63" y="299" font-size="19" font-weight="bold">全部后训练基于国产华为昇腾算力完成</text>
+    <path d="M48 337H500" stroke="#d5e0ec"/>
+    <text x="48" y="373" font-size="23" font-weight="bold">8 × 910</text>
+    <text x="217" y="373" font-size="23" font-weight="bold">64 GiB</text>
+    <text x="388" y="373" font-size="23" font-weight="bold">BF16</text>
+    <g font-size="15" fill="#546c83"><text x="48" y="398">昇腾加速器</text><text x="217" y="398">单卡显存</text><text x="388" y="398">模型权重</text></g>
+  </g>
+  <g transform="translate(539 13) scale(1.20)">
+    <defs><pattern id="map-dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#ced4db"/></pattern><radialGradient id="map-glow"><stop offset="0" stop-color="#c4daf1" stop-opacity=".65"/><stop offset="1" stop-color="#c4daf1" stop-opacity="0"/></radialGradient></defs>
+            <rect x="60" y="24" width="350" height="264" fill="url(#map-dots)"/>
+            <circle cx="324" cy="98" r="100" fill="url(#map-glow)"/>
+            <g class="plot-grid"><path d="M60 24V288H410M60 222H410M60 156H410M60 90H410M60 24H410M147.5 24V288M235 24V288M322.5 24V288M410 24V288"/></g>
+            <g class="plot-labels"><text x="46" y="292">0</text><text x="39" y="226">25</text><text x="39" y="160">50</text><text x="39" y="94">75</text><text x="30" y="28">100</text><text x="56" y="310">0</text><text x="139" y="310">25</text><text x="226" y="310">50</text><text x="314" y="310">75</text><text x="397" y="310">100</text></g>
+            <text class="plot-axis" x="235" y="340" text-anchor="middle">SciKnowEval · 正确率 (%)</text>
+            <text class="plot-axis" transform="translate(15 158) rotate(-90)" text-anchor="middle">ScienceWorld · 成功率 (%)</text>
+            <path d="M323.6 98.4V288M60 98.4H323.6" fill="none" stroke="#7797b8" stroke-dasharray="4 5"/>
+            <circle cx="170.6" cy="281.32" r="5" fill="#8498aa"/><path d="M170.6 275 180 246 150 234" stroke="#a8bdd0" fill="none"/><text class="peer-dot-label" x="65" y="237">Gemma-3-4B-it</text><circle cx="182.71" cy="283.41" r="5" fill="#8498aa"/><text class="peer-dot-label" x="196" y="280">Phi-4-mini-instruct</text><circle cx="148.2" cy="278.4" r="5" fill="#a6afb9"/><text class="peer-dot-label" x="65" y="263">MiniCPM3-4B</text>
+            <circle cx="240.6" cy="235.5" r="5" fill="#75889b"/><path d="M241 241V247" stroke="#a7b1bc" fill="none"/><text class="peer-dot-label" x="248" y="254">Spark-X2.6-4B</text>
+            <circle cx="255.4" cy="231.7" r="5" fill="#75889b"/><path d="M260 228 274 217" stroke="#a7b1bc" fill="none"/><text class="peer-dot-label" x="278" y="218">Qwen3.5-4B</text>
+            <circle cx="301.7" cy="167.5" r="5" fill="#46678a"/><path d="M302 173V181" stroke="#a7b1bc" fill="none"/><text class="peer-dot-label api-dot-label" x="310" y="189">DeepSeek-V4.1-Flash</text>
+            <circle cx="330.5" cy="138.5" r="5" fill="#46678a"/><path d="m334 143 4 8" stroke="#a7b1bc" fill="none"/><text class="peer-dot-label api-dot-label" x="343" y="157">GPT-6.1-Sol</text>
+            <circle cx="346.9" cy="124" r="5" fill="#46678a"/><path d="m351 120 6-7" stroke="#a7b1bc" fill="none"/><text class="peer-dot-label api-dot-label" x="359" y="111">Claude-Opus-5-5</text>
+            <circle class="star-halo" cx="323.6" cy="98.4" r="17" fill="#b5cde7" fill-opacity=".55"/>
+            <path d="m323.6 85.4 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#134579"/>
+            <text class="our-dot-label" x="323.6" y="70" text-anchor="middle">Xinghe-X1-4B</text>
+  </g>
+</svg>
