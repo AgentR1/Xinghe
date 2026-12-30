@@ -8,10 +8,11 @@
 </p>
 <p align="center">
   <strong>English</strong> &nbsp; · &nbsp; <a href="README_zh.md">简体中文</a> &emsp; | &emsp;
+  <a href="#model-comparison">Benchmarks</a> &nbsp; · &nbsp;
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
   <a href="docs/training.md">Training</a> &nbsp; · &nbsp;
   <a href="docs/evaluation.md">Evaluation</a> &nbsp; · &nbsp;
-  <a href="experiments/rl/">Experiments</a>
+  <a href="#key-experiments">Experiments</a>
 </p>
 
 [![Xinghe-X1-4B, an on-device scientific foundation model. Comparison of nine models on SciKnowEval and ScienceWorld.](docs/overview.svg)](https://xinghe-science.github.io/model.html#evaluation)
@@ -23,7 +24,23 @@
 | **75.31%** accuracy | **71.80%** success | **58.13** mean score |
 | 305 / 405 SciKnowEval questions | 1,306 / 1,819 ScienceWorld episodes | 30 ScienceWorld task types |
 
-The chart combines archived runs and team-reported comparisons. Xinghe uses one answer per question on a custom L3 holdout and one episode per variation on the ScienceWorld easy test split. [Scoring protocol](docs/evaluation.md) · [Nine-model data](data/evaluation.json) · [Release results](experiments/rl/release-test.csv)
+## Model comparison
+
+| Model | Category | ScienceWorld success | SciKnowEval accuracy |
+| :--- | :--- | ---: | ---: |
+| DeepSeek-V4.1-Flash † | Open-source · API | 45.63% | 69.05% |
+| GPT-6.1-Sol † | Proprietary · API | 56.62% | 77.28% |
+| Claude-Opus-5-5 † | Proprietary · API | 62.12% | **81.98%** |
+| [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) † | Open weights | 21.33% | 55.83% |
+| [Spark-X2.6-4B](https://huggingface.co/XHToken/Spark-X2.6-4B) | Open weights | 19.90% | 51.60% |
+| [MiniCPM3-4B](https://huggingface.co/openbmb/MiniCPM3-4B) | Open weights | 3.63% | 25.19% |
+| Gemma-3-4B-it † | Open weights | 2.53% | 31.60% |
+| Phi-4-mini-instruct † | Open weights | 1.74% | 35.06% |
+| **[Xinghe-X1-4B](https://huggingface.co/USTC-AGI/Xinghe-X1-4B)** | Ours | **71.80%** | 75.31% |
+
+**Bold** marks the best score in each column. † Team-reported results with incomplete protocol details. Xinghe, Spark and MiniCPM use the 1,819-episode easy test and the 405-question L3 holdout, one run per example.
+
+[Interactive comparison](https://xinghe-science.github.io/model.html#evaluation) · [Protocol](docs/evaluation.md) · [Source data](data/evaluation.json)
 
 ## How Xinghe learns
 
@@ -37,26 +54,63 @@ The chart combines archived runs and team-reported comparisons. Xinghe uses one 
 
 The first TIES merge combines the two specialists. The second merges that checkpoint with the joint policy. Both stages measure parameter changes relative to the original Qwen model. [Training recipes](docs/training.md) · [Merge code](scripts/merge_ties.py) · [Hardware](data/training-resources.json)
 
-## What each route contributes
+## Key experiments
 
-On the development sets, the second merge achieved the highest accuracy and success rate of the four models below. The first merge retained the higher mean simulator score.
+### 01 · Reasoning accuracy and output length
+
+| Checkpoint | Mean accuracy | Majority vote | Mean tokens |
+| :--- | ---: | ---: | ---: |
+| Qwen3.5-4B | 55.73% | 63.21% | 2,859 |
+| GRPO 101 | 68.94% | 72.59% | 2,900 |
+| GRPO 303 | **72.35%** | 75.06% | 8,192 |
+| CGE-GRPO 100 | 71.77% | **76.30%** | 3,159 |
+
+CGE-GRPO 100 used **61.44% fewer tokens** than GRPO 303, with mean accuracy 0.57 percentage points lower. [405 holdout questions × 16 samples](experiments/rl/sciknoweval-holdout.csv).
+
+> **Development sets for 02–04** · 404 SciKnowEval questions × 16 samples · 1,796 ScienceWorld episodes
+
+### 02 · Specialist trade-offs
+
+Raising the reasoning weight from 50% to 75% helped SciKnowEval (orange) but reduced ScienceWorld success (blue) from **74.22% to 49.16%**.
 
 <p align="center">
-  <img width="49%" src="docs/two-route-reasoning-en.svg" alt="Development accuracy rises from 55.83% at the base to 73.21% after the second merge">
-  <img width="49%" src="docs/two-route-agentic-en.svg" alt="Development success rises from 23.05% at the base to 77.78% after the second merge">
+  <img width="49%" src="docs/expert-specialization-en.svg" alt="Specialists relative to Qwen3.5-4B">
+  <img width="49%" src="docs/expert-tradeoff-en.svg" alt="Five linear mixing ratios">
 </p>
 
-These comparisons use 404 development questions with 16 samples each and 1,796 ScienceWorld development episodes. [All 13 comparisons](experiments/rl/development.csv)
+### 03 · Two-stage fusion
+
+The second TIES merge ranked first on accuracy and success rate among these four checkpoints. Mean ScienceWorld score fell from 66.11 to 62.29.
+
+<p align="center">
+  <img width="49%" src="docs/two-route-reasoning-en.svg" alt="SciKnowEval accuracy by training route">
+  <img width="49%" src="docs/two-route-agentic-en.svg" alt="ScienceWorld success by training route">
+</p>
+
+### 04 · Student initialization for on-policy distillation
+
+After 50 OPD updates with the same teachers and queries, the 50/50 merge initialization led on both tasks. We used OPD only for comparison.
+
+<p align="center">
+  <img width="49%" src="docs/opd-init-reasoning-en.svg" alt="SciKnowEval before and after OPD">
+  <img width="49%" src="docs/opd-init-agentic-en.svg" alt="ScienceWorld before and after OPD">
+</p>
 
 <details>
-<summary><strong>Specialization and the trade-off in linear merging</strong></summary>
+<summary><strong>Development results by checkpoint</strong></summary>
 
-The two specialists improve most on their own tasks. Increasing the reasoning specialist’s weight improves question answering while interactive success falls.
+| Model | SciKnowEval | ScienceWorld |
+| :--- | ---: | ---: |
+| Reasoning specialist | 72.73% | 17.15% |
+| Interactive specialist | 54.44% | **79.12%** |
+| Linear merge · 50/50 | 69.23% | 74.22% |
+| OPD · base init. | 54.73% | 58.18% |
+| OPD · merge init. | 70.06% | 77.51% |
+| Joint GRPO | 69.07% | 75.72% |
+| Specialist TIES | 72.40% | 77.56% |
+| **Xinghe-X1-4B** | **73.21%** | 77.78% |
 
-<p align="center">
-  <img width="49%" src="docs/expert-specialization-en.svg" alt="Task-specific improvements over the base">
-  <img width="49%" src="docs/expert-tradeoff-en.svg" alt="Accuracy and success at five linear mixing ratios">
-</p>
+[All 13 comparisons](experiments/rl/development.csv)
 
 </details>
 

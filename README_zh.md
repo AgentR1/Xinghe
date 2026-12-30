@@ -8,10 +8,11 @@
 </p>
 <p align="center">
   <a href="README.md">English</a> &nbsp; · &nbsp; <strong>简体中文</strong> &emsp; | &emsp;
+  <a href="#模型对比">模型对比</a> &nbsp; · &nbsp;
   <a href="#快速开始">快速开始</a> &nbsp; · &nbsp;
   <a href="docs/training.md">训练与融合</a> &nbsp; · &nbsp;
   <a href="docs/evaluation.md">评测</a> &nbsp; · &nbsp;
-  <a href="experiments/rl/">实验结果</a>
+  <a href="#关键实验">关键实验</a>
 </p>
 
 [![星河 Xinghe-X1-4B 与其他八个模型在科学推理和环境交互上的表现](docs/overview-zh.svg)](https://xinghe-science.github.io/#evaluation)
@@ -23,7 +24,23 @@
 | 正确率 **75.31%** | 成功率 **71.80%** | 平均分 **58.13** |
 | SciKnowEval 答对 305 / 405 题 | ScienceWorld 成功 1,306 / 1,819 次 | 覆盖 30 类任务 |
 
-图中包括归档评测和团队汇总的对照结果。星河在 SciKnowEval L3 自划分留出集上每题生成一次，在 ScienceWorld easy 测试集上每个任务变体运行一次。[评测协议](docs/evaluation.md) · [九模型数据](data/evaluation.json) · [发布版成绩](experiments/rl/release-test.csv)
+## 模型对比
+
+| 模型 | 类别 | ScienceWorld 成功率 | SciKnowEval 正确率 |
+| :--- | :--- | ---: | ---: |
+| DeepSeek-V4.1-Flash † | 开源 · API | 45.63% | 69.05% |
+| GPT-6.1-Sol † | 闭源 · API | 56.62% | 77.28% |
+| Claude-Opus-5-5 † | 闭源 · API | 62.12% | **81.98%** |
+| [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) † | 开放权重 | 21.33% | 55.83% |
+| [Spark-X2.6-4B](https://huggingface.co/XHToken/Spark-X2.6-4B) | 开放权重 | 19.90% | 51.60% |
+| [MiniCPM3-4B](https://huggingface.co/openbmb/MiniCPM3-4B) | 开放权重 | 3.63% | 25.19% |
+| Gemma-3-4B-it † | 开放权重 | 2.53% | 31.60% |
+| Phi-4-mini-instruct † | 开放权重 | 1.74% | 35.06% |
+| **[Xinghe-X1-4B](https://huggingface.co/USTC-AGI/Xinghe-X1-4B)** | 本模型 | **71.80%** | 75.31% |
+
+各列最高分加粗。† 为团队汇总成绩，部分评测细节未记录。星河、Spark 和 MiniCPM 均在 ScienceWorld easy 全量测试集（1,819 条）和 SciKnowEval L3 留出集（405 题）上各跑一次。
+
+[交互对比](https://xinghe-science.github.io/#evaluation) · [评测协议](docs/evaluation.md) · [原始数据](data/evaluation.json)
 
 ## 技术路线
 
@@ -37,26 +54,63 @@
 
 第一次 TIES 融合两位专家，第二次 TIES 将所得模型与混合任务模型融合。两次融合都以原始 Qwen 权重为参考，部署时只需加载最终模型。[训练配置](docs/training.md) · [融合代码](scripts/merge_ties.py) · [训练硬件](data/training-resources.json)
 
-## 两条路线各自带来了什么
+## 关键实验
 
-在下图对比的四个模型中，二次融合模型在开发集上的问答正确率和交互成功率最高，第一次融合模型的环境平均分更高。
+### 01 · 推理准确率与输出长度
+
+| 检查点 | 平均正确率 | 多数投票正确率 | 平均输出 tokens |
+| :--- | ---: | ---: | ---: |
+| Qwen3.5-4B | 55.73% | 63.21% | 2,859 |
+| GRPO 101 | 68.94% | 72.59% | 2,900 |
+| GRPO 303 | **72.35%** | 75.06% | 8,192 |
+| CGE-GRPO 100 | 71.77% | **76.30%** | 3,159 |
+
+与 GRPO 303 相比，CGE-GRPO 100 的平均输出长度**减少 61.44%**，平均正确率低 0.57 个百分点。[留出集 405 题 × 16 次采样](experiments/rl/sciknoweval-holdout.csv)。
+
+> **实验 02–04 使用开发集** · SciKnowEval 404 题 × 16 次采样 · ScienceWorld 1,796 个任务变体
+
+### 02 · 专家互补与线性融合
+
+推理专家权重从 50% 提到 75% 时，SciKnowEval 正确率（橙）上升，ScienceWorld 成功率（蓝）从 **74.22% 降至 49.16%**。
 
 <p align="center">
-  <img width="49%" src="docs/two-route-reasoning-zh.svg" alt="开发集问答正确率从基座的 55.83% 提升至二次融合的 73.21%">
-  <img width="49%" src="docs/two-route-agentic-zh.svg" alt="开发集交互成功率从基座的 23.05% 提升至二次融合的 77.78%">
+  <img width="49%" src="docs/expert-specialization-zh.svg" alt="两位专家相对基座的变化">
+  <img width="49%" src="docs/expert-tradeoff-zh.svg" alt="五种线性融合比例">
 </p>
 
-开发集对照使用 404 道 SciKnowEval 题目，每题采样 16 次，以及 1,796 个 ScienceWorld 任务变体。[查看全部 13 组对照](experiments/rl/development.csv)
+### 03 · 两条训练路线与二次融合
+
+二次 TIES 的问答正确率和任务成功率在这四组中最高，ScienceWorld 原始平均分从 66.11 降至 62.29。
+
+<p align="center">
+  <img width="49%" src="docs/two-route-reasoning-zh.svg" alt="各训练路线的问答正确率">
+  <img width="49%" src="docs/two-route-agentic-zh.svg" alt="各训练路线的交互成功率">
+</p>
+
+### 04 · 多教师同策略蒸馏（OPD）的起点
+
+使用相同教师和问题顺序训练 50 步后，从等权融合模型出发的学生在两项任务上都优于从基座出发的学生。OPD 仅用于对照。
+
+<p align="center">
+  <img width="49%" src="docs/opd-init-reasoning-zh.svg" alt="蒸馏前后的问答正确率">
+  <img width="49%" src="docs/opd-init-agentic-zh.svg" alt="蒸馏前后的任务成功率">
+</p>
 
 <details>
-<summary><strong>专项训练与线性融合的取舍</strong></summary>
+<summary><strong>各检查点开发集成绩对比</strong></summary>
 
-两位专家各自在擅长的任务上提升最大。线性融合时，随着推理专家权重上升，问答正确率提高，环境交互成功率下降。
+| 模型 | SciKnowEval | ScienceWorld |
+| :--- | ---: | ---: |
+| 推理专家 | 72.73% | 17.15% |
+| 交互专家 | 54.44% | **79.12%** |
+| 等权线性融合 | 69.23% | 74.22% |
+| OPD · 基座起点 | 54.73% | 58.18% |
+| OPD · 融合起点 | 70.06% | 77.51% |
+| 混合 GRPO | 69.07% | 75.72% |
+| 双专家 TIES | 72.40% | 77.56% |
+| **Xinghe-X1-4B** | **73.21%** | 77.78% |
 
-<p align="center">
-  <img width="49%" src="docs/expert-specialization-zh.svg" alt="两位专家相对基座的表现变化">
-  <img width="49%" src="docs/expert-tradeoff-zh.svg" alt="五种线性融合比例下的问答正确率和交互成功率">
-</p>
+[全部 13 组对照](experiments/rl/development.csv)
 
 </details>
 
