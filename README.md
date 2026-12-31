@@ -222,6 +222,8 @@ python evaluate.py scienceworld --limit 2 --out runs/world-smoke.jsonl
 
 ## Acknowledgments
 
+We thank **Huawei Ascend** for providing computing resources for Xinghe-X1-4B.
+
 Built with [Qwen](https://github.com/QwenLM), [veRL](https://github.com/verl-project/verl), [SciKnowEval](https://huggingface.co/datasets/hicai-zju/SciKnowEval), [ScienceWorld](https://github.com/allenai/ScienceWorld) and [TIES-Merging](https://github.com/prateeky2806/ties-merging).
 
 Code is released under [Apache 2.0](LICENSE). See [NOTICE](NOTICE.md) for the origin and terms of the project assets, data and model weights.

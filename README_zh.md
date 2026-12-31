@@ -218,4 +218,8 @@ python evaluate.py scienceworld --limit 2 --out runs/world-smoke.jsonl
 
 </details>
 
+## 致谢
+
+感谢**华为昇腾**为星河 Xinghe-X1-4B 提供算力支持。
+
 代码采用 [Apache 2.0](LICENSE) 许可。项目素材、数据与模型权重的来源和使用条款见 [NOTICE](NOTICE.md)。
